@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Pulse — Regional News Reader</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Merriweather Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif-editorial {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+    /* Hide scrollbar for horizontal region tabs on mobile while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-zinc-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Utility Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Brand & Edition Date -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">Global Pulse</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                11 Sources • 6 Regions
+              </span>
+            </div>
+            <p id="editionDate" class="text-xs text-zinc-500">Friday, December 11, 2026 • International Edition</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search, Saved Filter & Reload Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Search Input -->
+        <div class="relative flex-1 sm:w-64 lg:w-72">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search headlines, topics, outlets..."
+            class="w-full pl-9 pr-3 py-2 text-sm bg-stone-100 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-zinc-400 transition"
+          />
+        </div>
+
+        <!-- Saved Bookmarks Toggle -->
+        <button
+          id="savedFilterBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium border border-stone-200 bg-white text-zinc-700 hover:bg-stone-100 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>Saved</span>
+          <span id="savedBadge" class="px-1.5 py-0.2 text-xs rounded-full bg-stone-200 text-zinc-800 font-semibold">0</span>
+        </button>
+
+        <!-- Reload Live Feeds Button -->
+        <button
+          id="syncBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.99] transition shadow-xs cursor-pointer"
+        >
+          <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="syncBtnLabel">Reload Feeds</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Region Filter Tabs -->
+    <div class="border-t border-stone-100 bg-stone-50/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="regionTabs">
+        <button data-region="all" class="region-tab active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-zinc-900 text-white shadow-xs transition cursor-pointer">
+          All Regions (<span id="count-all">0</span>)
+        </button>
+        <button data-region="uk" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🇬🇧 United Kingdom (<span id="count-uk">0</span>)
+        </button>
+        <button data-region="hk" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🇭🇰 Hong Kong (<span id="count-hk">0</span>)
+        </button>
+        <button data-region="jp" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🇯🇵 Japan (<span id="count-jp">0</span>)
+        </button>
+        <button data-region="kr" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🇰🇷 South Korea (<span id="count-kr">0</span>)
+        </button>
+        <button data-region="asia" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🌏 China &amp; Asia Business (<span id="count-asia">0</span>)
+        </button>
+        <button data-region="world" class="region-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-zinc-700 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">
+          🌐 Global Markets &amp; World (<span id="count-world">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Status Notification Banner -->
+    <div id="statusBanner" class="hidden rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 shadow-xs">
+      <div class="flex items-center gap-2.5">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+        <p id="statusMessage" class="font-medium"></p>
+      </div>
+      <button id="dismissBannerBtn" type="button" class="text-xs font-medium opacity-75 hover:opacity-100 px-2 py-1 rounded-lg cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Tracked Publications Directory -->
+    <section aria-label="Tracked Publications" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Tracked Publications Directory (Click to Filter by Outlet)</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Financial Times links automatically route via <span class="font-mono text-zinc-600">removepaywall.co</span> for open reading.</p>
+        </div>
+        <button id="clearSourceFilterBtn" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg cursor-pointer">
+          Show All 11 Publications ×
+        </button>
+      </div>
+      <div id="sourceDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Regional News Sections Container -->
+    <div id="newsContainer" class="space-y-8">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-stone-100 text-zinc-400 mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-zinc-900">No matching headlines found</h3>
+      <p class="text-sm text-zinc-500 max-w-md mx-auto">Try clearing your search filter, switching regions, or resetting the selected publication.</p>
+      <button id="resetFiltersBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 transition cursor-pointer">
+        Reset All Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Editorial Article Reader Modal -->
+  <div id="articleModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-zinc-950/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-2xl rounded-2xl border border-stone-200 shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Top Header -->
+      <div class="px-5 py-4 border-b border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="modalRegionBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-200 text-zinc-800"></span>
+          <span id="modalSourceBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+          <span id="modalDate" class="text-xs text-zinc-500"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="modalBookmarkBtn" type="button" class="p-2 rounded-xl border border-stone-200 bg-white text-zinc-600 hover:bg-stone-100 transition cursor-pointer" title="Bookmark story">
+            <svg id="modalBookmarkIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+          </button>
+          <button id="closeModalBtn" type="button" class="p-2 rounded-xl border border-stone-200 bg-white text-zinc-600 hover:bg-stone-100 transition cursor-pointer" title="Close reader">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Article Body -->
+      <div class="p-5 sm:p-7 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600" id="modalCategory"></div>
+        <h2 id="modalHeadline" class="font-serif-editorial text-xl sm:text-2xl font-bold text-zinc-900 leading-snug"></h2>
+
+        <!-- Optional Translation / Reading Aid Box for Non-English Headlines -->
+        <div id="modalTranslationBox" class="hidden rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">English Translation &amp; Reading Aid</span>
+            <button id="toggleTranslationBtn" type="button" class="text-xs font-medium text-amber-700 hover:underline cursor-pointer">Hide</button>
+          </div>
+          <div id="modalTranslationContent" class="space-y-1">
+            <p id="modalTranslatedHeadline" class="text-sm font-semibold text-zinc-900"></p>
+            <p id="modalReadingNote" class="text-xs text-zinc-600 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div id="modalParagraphs" class="space-y-3.5 text-sm sm:text-base text-zinc-700 leading-relaxed border-t border-stone-100 pt-4">
+          <!-- Paragraphs injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-5 py-4 border-t border-stone-200 bg-stone-50 flex flex-wrap items-center justify-between gap-3">
+        <span id="modalPaywallNotice" class="hidden text-xs font-medium text-pink-700 bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-lg">
+          Routed via removepaywall.co
+        </span>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button id="modalFooterCloseBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-stone-300 bg-white text-zinc-700 hover:bg-stone-100 transition cursor-pointer">
+            Close
+          </button>
+          <a
+            id="modalExternalLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition shadow-xs"
+          >
+            <span id="modalExternalLinkLabel">Read Original Article</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+      <p>Global Pulse — Regional News Aggregator &amp; Bilingual Briefing Reader</p>
+      <p>Sources: The Guardian UK • BBC News • Pulse HK • i-Cable News • NHK Easy • Korea Times • Korea Herald • Yonhap • Nikkei Chinese • CNBC • Financial Times</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Region Definitions
+     */
+    const REGIONS = {
+      uk: {
+        id: 'uk',
+        name: 'United Kingdom',
+        flag: '🇬🇧',
+        subtitle: 'British politics, public policy, economy & national affairs'
+      },
+      hk: {
+        id: 'hk',
+        name: 'Hong Kong',
+        flag: '🇭🇰',
+        subtitle: 'Local dispatches, Greater Bay Area developments & overseas diaspora news'
+      },
+      jp: {
+        id: 'jp',
+        name: 'Japan',
+        flag: '🇯🇵',
+        subtitle: 'NHK News Web Easy — accessible Japanese reporting with English reading aids'
+      },
+      kr: {
+        id: 'kr',
+        name: 'South Korea',
+        flag: '🇰🇷',
+        subtitle: 'Seoul markets, technology, diplomacy & domestic policy'
+      },
+      asia: {
+        id: 'asia',
+        name: 'China & Asia Business',
+        flag: '🌏',
+        subtitle: 'Nikkei Chinese — regional supply chains, trade & industrial strategy'
+      },
+      world: {
+        id: 'world',
+        name: 'Global Markets & World',
+        flag: '🌐',
+        subtitle: 'Financial Times (via removepaywall.co) & CNBC World business coverage'
+      }
+    };
+
+    /**
+     * All 11 Tracked News Publications
+     */
+    const SOURCES = {
+      guardian: {
+        id: 'guardian',
+        name: 'The Guardian UK',
+        region: 'uk',
+        domain: 'theguardian.com/uk',
+        url: 'https://www.theguardian.com/uk',
+        rssUrl: 'https://www.theguardian.com/uk/rss',
+        badgeClass: 'bg-blue-50 text-blue-800 border border-blue-200',
+        dotClass: 'bg-blue-600'
+      },
+      bbc: {
+        id: 'bbc',
+        name: 'BBC News UK',
+        region: 'uk',
+        domain: 'bbc.co.uk/news',
+        url: 'https://www.bbc.co.uk/news',
+        rssUrl: 'https://feeds.bbci.co.uk/news/uk/rss.xml',
+        badgeClass: 'bg-red-50 text-red-800 border border-red-200',
+        dotClass: 'bg-red-600'
+      },
+      pulsehk: {
+        id: 'pulsehk',
+        name: 'Pulse HK News',
+        region: 'hk',
+        domain: 'pulsehknews.com',
+        url: 'https://pulsehknews.com/',
+        rssUrl: 'https://pulsehknews.com/feed/',
+        badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200',
+        dotClass: 'bg-amber-600'
+      },
+      icable: {
+        id: 'icable',
+        name: 'i-Cable News (有線新聞)',
+        region: 'hk',
+        domain: 'i-cable.com',
+        url: 'https://www.i-cable.com/category/%e6%96%b0%e8%81%9e%e8%b3%87%e8%a8%8a',
+        rssUrl: 'https://www.i-cable.com/feed/',
+        badgeClass: 'bg-sky-50 text-sky-800 border border-sky-200',
+        dotClass: 'bg-sky-600'
+      },
+      nhk: {
+        id: 'nhk',
+        name: 'NHK News Web Easy',
+        region: 'jp',
+        domain: 'news.web.nhk/news/easy',
+        url: 'https://news.web.nhk/news/easy/',
+        rssUrl: 'https://www3.nhk.or.jp/rss/news/cat0.xml',
+        badgeClass: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+        dotClass: 'bg-emerald-600'
+      },
+      koreatimes: {
+        id: 'koreatimes',
+        name: 'The Korea Times',
+        region: 'kr',
+        domain: 'koreatimes.co.kr',
+        url: 'https://www.koreatimes.co.kr/?edition=international',
+        rssUrl: 'https://www.koreatimes.co.kr/www/rss/rss.xml',
+        badgeClass: 'bg-indigo-50 text-indigo-800 border border-indigo-200',
+        dotClass: 'bg-indigo-600'
+      },
+      koreaherald: {
+        id: 'koreaherald',
+        name: 'The Korea Herald',
+        region: 'kr',
+        domain: 'koreaherald.com',
+        url: 'https://www.koreaherald.com/',
+        rssUrl: 'https://www.koreaherald.com/rss/020000000000.xml',
+        badgeClass: 'bg-purple-50 text-purple-800 border border-purple-200',
+        dotClass: 'bg-purple-600'
+      },
+      yna: {
+        id: 'yna',
+        name: 'Yonhap News Agency',
+        region: 'kr',
+        domain: 'en.yna.co.kr',
+        url: 'https://en.yna.co.kr/',
+        rssUrl: 'https://en.yna.co.kr/RSS/news.xml',
+        badgeClass: 'bg-cyan-50 text-cyan-800 border border-cyan-200',
+        dotClass: 'bg-cyan-600'
+      },
+      nikkei: {
+        id: 'nikkei',
+        name: 'Nikkei Chinese (日經中文網)',
+        region: 'asia',
+        domain: 'zh.cn.nikkei.com',
+        url: 'https://zh.cn.nikkei.com/',
+        rssUrl: 'https://zh.cn.nikkei.com/rss.html',
+        badgeClass: 'bg-orange-50 text-orange-800 border border-orange-200',
+        dotClass: 'bg-orange-600'
+      },
+      cnbc: {
+        id: 'cnbc',
+        name: 'CNBC World',
+        region: 'world',
+        domain: 'cnbc.com/world',
+        url: 'https://www.cnbc.com/world/?region=world',
+        rssUrl: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362',
+        badgeClass: 'bg-teal-50 text-teal-800 border border-teal-200',
+        dotClass: 'bg-teal-600'
+      },
+      ft: {
+        id: 'ft',
+        name: 'Financial Times',
+        region: 'world',
+        domain: 'ft.com → removepaywall.co',
+        url: 'https://www.ft.com/',
+        rssUrl: 'https://www.ft.com/rss/home',
+        badgeClass: 'bg-pink-50 text-pink-900 border border-pink-200',
+        dotClass: 'bg-pink-600'
+      }
+    };
+
+    /**
+     * Latest Dec 11, 2026 headlines & full editorial dispatches across all 11 tracked publications.
+     */
+    const CURATED_ARTICLES = [
+      // ================= 1. UNITED KINGDOM (The Guardian UK & BBC News) =================
+      {
+        id: 'uk-guardian-1',
+        region: 'uk',
+        sourceId: 'guardian',
+        category: 'UK Security & Politics',
+        date: 'Dec 11, 2026',
+        headline: 'UK urgently investigating claims passport details of royals and ex-PMs have been exposed in hack',
+        summary: 'Whitehall security officials have launched an urgent inquiry after reports that passport records belonging to Tony Blair, Boris Johnson, Emmanuel Macron, and members of the royal family were compromised.',
+        paragraphs: [
+          'Cabinet Office and National Cyber Security Centre officials are urgently investigating reports that passport details of former British prime ministers Tony Blair and Boris Johnson, French president Emmanuel Macron, and senior royals including the Duke and Duchess of Sussex were exposed in a cyber breach.',
+          'Ministers faced questions in Westminster on Friday over whether third-party travel and security contractors held legacy identity records outside core government networks.',
+          'Downing Street said technical teams are working with international partners to verify the authenticity of the leaked files and notify affected individuals.'
+        ],
+        url: 'https://www.theguardian.com/uk'
+      },
+      {
+        id: 'uk-guardian-2',
+        region: 'uk',
+        sourceId: 'guardian',
+        category: 'Utilities & Regulation',
+        date: 'Dec 11, 2026',
+        headline: '‘Disgraceful’: Thames Water has spent £438m on fighting temporary nationalisation',
+        summary: 'Labour MPs and clean-water campaigners condemn the heavily indebted utility for spending hundreds of millions on legal and restructuring advisers while bills rise.',
+        paragraphs: [
+          'Thames Water has spent £438 million on legal, financial, and restructuring advisers while attempting to stave off special administration and temporary nationalisation, according to newly disclosed filings.',
+          'Labour MPs and environmental campaigner Feargal Sharkey condemned the expenditure as an “abomination” at a time when households face higher water bills and persistent sewage discharges.',
+          'Ofwat and Treasury officials continue to monitor the utility’s liquidity runway ahead of key creditor deadlines early next year.'
+        ],
+        url: 'https://www.theguardian.com/uk'
+      },
+      {
+        id: 'uk-guardian-3',
+        region: 'uk',
+        sourceId: 'guardian',
+        category: 'UK Economy & Energy',
+        date: 'Dec 11, 2026',
+        headline: 'UK economy stalled in October as consumers faced higher energy costs, official figures show',
+        summary: 'Office for National Statistics data shows GDP flatlined despite gains in AI and digital services as household discretionary spending softened.',
+        paragraphs: [
+          'Britain’s economy stagnated in October as higher autumn household energy bills weighed on retail and hospitality spending, according to figures published by the Office for National Statistics.',
+          'While artificial intelligence software and business services posted modest expansion, manufacturing and consumer-facing sectors contracted slightly over the month.',
+          'City economists said the flat reading reinforces expectations that the Bank of England will carefully weigh sluggish domestic demand against persistent services inflation.'
+        ],
+        url: 'https://www.theguardian.com/uk'
+      },
+      {
+        id: 'uk-guardian-4',
+        region: 'uk',
+        sourceId: 'guardian',
+        category: 'Defense & Industry',
+        date: 'Dec 11, 2026',
+        headline: 'BAE Systems wins £3.9bn defence deal with RAF weeks after revealing job cut plans',
+        summary: 'The multi-year Ministry of Defence contract covers advanced Typhoon radar upgrades and next-generation combat air support systems.',
+        paragraphs: [
+          'BAE Systems has secured a £3.9 billion contract with the Royal Air Force to deliver next-generation electronic warfare and radar upgrades across Britain’s combat air fleet.',
+          'The announcement comes weeks after the defence contractor outlined restructuring plans at several UK sites, prompting trade unions to seek fresh assurances over skilled manufacturing jobs in Lancashire and Scotland.',
+          'Defence ministers said the investment will sustain thousands of engineering roles across the British supply chain.'
+        ],
+        url: 'https://www.theguardian.com/uk'
+      },
+      {
+        id: 'uk-bbc-1',
+        region: 'uk',
+        sourceId: 'bbc',
+        category: 'UK Immigration & Diplomacy',
+        date: 'Dec 11, 2026',
+        headline: 'Home Office bans all Eritreans from visiting UK in unprecedented clash over migrant returns',
+        summary: 'Eritrea condemns the sweeping visitor visa suspension after Whitehall accused Asmara of refusing to accept deported nationals.',
+        paragraphs: [
+          'The UK Home Office has suspended all visitor visas for Eritrean nationals in an unprecedented diplomatic escalation over Asmara’s refusal to cooperate on migrant returns.',
+          'Government ministers said the measure—enacted under powers targeting countries that block deportation flights—will remain in place until formal return agreements are established.',
+          'Eritrean officials condemned the move as punitive, while refugee charities warned it will prevent families from attending graduations, weddings, and medical visits in Britain.'
+        ],
+        url: 'https://www.bbc.co.uk/news'
+      },
+      {
+        id: 'uk-bbc-2',
+        region: 'uk',
+        sourceId: 'bbc',
+        category: 'Online Safety & Tech',
+        date: 'Dec 11, 2026',
+        headline: 'Ofcom lays out how teenagers can verify age ahead of UK under-16 social media ban',
+        summary: 'The communications regulator outlines facial-age estimation, banking checks, and digital ID wallets as platforms prepare for strict compliance.',
+        paragraphs: [
+          'Media regulator Ofcom has published detailed technical guidance explaining how social media platforms must verify user ages before Britain’s ban on accounts for under-16s takes effect next year.',
+          'Approved methods include privacy-preserving facial age estimation, mobile network age checks, and accredited digital identity credentials, while self-declaration tick-boxes will no longer be permitted.',
+          'Platforms that fail to enforce robust age gates face fines of up to 10% of global qualifying revenue.'
+        ],
+        url: 'https://www.bbc.co.uk/news'
+      },
+      {
+        id: 'uk-bbc-3',
+        region: 'uk',
+        sourceId: 'bbc',
+        category: 'UK Transport & Business',
+        date: 'Dec 11, 2026',
+        headline: 'Gatwick announces plan to expand both terminals alongside second runway project',
+        summary: 'London’s second-busiest airport unveils multi-billion-pound terminal upgrades aimed at boosting long-haul capacity and passenger flow.',
+        paragraphs: [
+          'London Gatwick has unveiled plans to expand both its North and South terminals in tandem with bringing its northern runway into routine dual-runway operation.',
+          'Airport executives said the privately funded investment will enlarge departure lounges, add automated baggage handling, and support new long-haul connections to Asia and North America.',
+          'Local environmental groups and councils around Crawley raised fresh concerns over night flights, surface transport congestion, and carbon emissions.'
+        ],
+        url: 'https://www.bbc.co.uk/news'
+      },
+      {
+        id: 'uk-bbc-4',
+        region: 'uk',
+        sourceId: 'bbc',
+        category: 'Health & Science',
+        date: 'Dec 11, 2026',
+        headline: 'Life expectancy in UK rises to highest level on record, ONS figures reveal',
+        summary: 'Falling cardiovascular mortality and post-pandemic recovery lift projected lifespans across England, Wales, Scotland, and Northern Ireland.',
+        paragraphs: [
+          'Average life expectancy at birth in the United Kingdom has reached its highest level on record, according to new demographic estimates from the Office for National Statistics.',
+          'Statisticians noted a particularly strong improvement for girls and older adults as heart-disease mortality resumed its long-term downward trend.',
+          'Public health experts welcomed the milestone while warning that regional gaps between the most and least deprived communities remain stark.'
+        ],
+        url: 'https://www.bbc.co.uk/news'
+      },
+
+      // ================= 2. HONG KONG (Pulse HK News & i-Cable News 有線新聞) =================
+      {
+        id: 'hk-pulse-1',
+        region: 'hk',
+        sourceId: 'pulsehk',
+        category: 'UK Diaspora & Immigration',
+        date: 'Dec 11, 2026',
+        headline: 'BNO永居｜曾因售冒牌貨罪成罰款港媽憂永居失敗影響兒子求學',
+        translatedHeadline: 'BNO Settlement | HK mother fined years ago over counterfeit goods fears ILR refusal could disrupt her son’s schooling',
+        readingNote: 'Context Note: Examines how tightened UK suitability rules for Indefinite Leave to Remain (ILR) affect Hong Kong BN(O) visa families with minor historical convictions.',
+        summary: 'A Hong Kong mother living in northern England worries a spent conviction from over a decade ago could jeopardize her 11-year-old son’s Indefinite Leave to Remain application under revised UK Immigration Rules.',
+        paragraphs: [
+          'A Hong Kong mother who relocated to northern England under the BN(O) visa scheme has spoken to Pulse HK about her anxiety that a minor fine for selling counterfeit camera bags more than ten years ago could derail her family’s Indefinite Leave to Remain (ILR) application.',
+          'Although her conviction was spent under Hong Kong’s Rehabilitation of Offenders Ordinance and fully declared when her initial visa was approved, tighter UK suitability rules introduced this month have triggered widespread uncertainty among BN(O) households.',
+          'Immigration lawyers noted that while Home Office correspondence suggests certain overseas minor fines may not automatically bar settlement, families are urging Whitehall to issue unambiguous written guidance.'
+        ],
+        url: 'https://pulsehknews.com/20261210bnoilrhomeoffice/'
+      },
+      {
+        id: 'hk-pulse-2',
+        region: 'hk',
+        sourceId: 'pulsehk',
+        category: 'US & Global Affairs',
+        date: 'Dec 11, 2026',
+        headline: '黃仁勳赴眾院情報委員會作供承認保安判斷出錯 擬改向海外客戶出租晶片方便追查',
+        translatedHeadline: 'Jensen Huang testifies before House Intelligence Committee, admits security misjudgment and weighs leasing AI chips overseas for traceability',
+        readingNote: 'Context Note: Covers Nvidia CEO Jensen Huang’s Capitol Hill testimony regarding AI chip diversion controls and proposed hardware-leasing safeguards.',
+        summary: 'During congressional testimony in Washington, Nvidia chief executive Jensen Huang acknowledged security lapses over diverted AI processors and outlined plans to lease rather than sell high-end chips to certain overseas buyers.',
+        paragraphs: [
+          'Nvidia chief executive Jensen Huang told members of the U.S. House Intelligence Committee on Thursday that the company made misjudgments regarding export compliance monitoring after high-end AI processors were diverted to restricted end-users.',
+          'Lawmakers pressed Huang on third-party intermediaries in Southeast Asia and proposed stricter hardware telemetry and remote-verification requirements.',
+          'In response, Huang said Nvidia is exploring a leasing-only model for select overseas data-center customers so ownership and physical location auditing remain directly with the company.'
+        ],
+        url: 'https://pulsehknews.com/'
+      },
+      {
+        id: 'hk-pulse-3',
+        region: 'hk',
+        sourceId: 'pulsehk',
+        category: 'Overseas HK Advocacy',
+        date: 'Dec 11, 2026',
+        headline: '40海外港人團體公開致函特朗普政府促延長DED計劃',
+        translatedHeadline: '40 overseas Hong Kong diaspora groups send open letter urging Trump administration to extend DED safe-haven program',
+        readingNote: 'Context Note: Deferred Enforced Departure (DED) provides temporary deportation protection and work authorization for eligible Hong Kong residents in the United States.',
+        summary: 'A coalition of 40 Hong Kong community organizations across the United States has appealed to the White House to renew Deferred Enforced Departure protections before current work permits expire.',
+        paragraphs: [
+          'Forty overseas Hong Kong advocacy and community organizations have signed a joint open letter urging the Trump administration to extend Deferred Enforced Departure (DED) protections for Hong Kong residents living in the United States.',
+          'The coalition warned that without an executive renewal ahead of upcoming expiration deadlines, thousands of Hong Kong professionals, students, and activists risk losing legal work authorization.',
+          'Community leaders in Washington, New York, and California said they are working with bipartisan congressional offices to safeguard humanitarian pathways.'
+        ],
+        url: 'https://pulsehknews.com/'
+      },
+      {
+        id: 'hk-pulse-4',
+        region: 'hk',
+        sourceId: 'pulsehk',
+        category: 'Judiciary & Courts',
+        date: 'Dec 10, 2026',
+        headline: '47人案｜三終院法官「傾向批准」終極上訴許可押後頒布決定',
+        translatedHeadline: '47 Democrats Case | Three Court of Final Appeal judges indicate inclination to grant leave for final appeal, reserve written ruling',
+        readingNote: 'Context Note: Follows proceedings at Hong Kong’s Court of Final Appeal regarding points of law of great and general importance.',
+        summary: 'A three-judge panel at Hong Kong’s Court of Final Appeal indicated it is inclined to grant leave to appeal on key statutory interpretation questions, with a formal written ruling to follow.',
+        paragraphs: [
+          'Three judges of Hong Kong’s Court of Final Appeal indicated during Thursday’s hearing that they are inclined to grant leave for a final appeal in the national security case involving former pro-democracy lawmakers and activists.',
+          'Counsel for the appellants argued that the lower courts erred in interpreting conspiracy provisions and the scope of constitutional duties.',
+          'The panel adjourned to hand down its formal written determination on the exact questions of law certified for full hearing.'
+        ],
+        url: 'https://pulsehknews.com/'
+      },
+      {
+        id: 'hk-icable-1',
+        region: 'hk',
+        sourceId: 'icable',
+        category: 'Data Privacy & Business',
+        date: 'Dec 11, 2026',
+        headline: '【有線新聞】位元堂會員資料庫發生資料外洩 已報警並通報私隱專員公署',
+        translatedHeadline: 'Wai Yuen Tong suffers member database leak; company reports incident to police and Privacy Commissioner',
+        readingNote: 'Cantonese / Traditional Chinese News Note: 「資料外洩」(data leak); 「私隱專員公署」(Office of the Privacy Commissioner for Personal Data).',
+        summary: 'Traditional Chinese medicine retailer Wai Yuen Tong discloses unauthorized access to its customer loyalty database containing names, phone numbers, emails, and addresses.',
+        paragraphs: [
+          'Hong Kong-listed traditional Chinese medicine group Wai Yuen Tong announced that its customer membership database suffered an unauthorized security breach, exposing records including names, ages, telephone numbers, email addresses, and residential addresses.',
+          'The company stated in a stock exchange filing that it immediately isolated the affected servers, reported the incident to the police, and notified the Office of the Privacy Commissioner for Personal Data.',
+          'Members have been advised to stay alert for phishing messages impersonating customer service staff.'
+        ],
+        url: 'https://www.i-cable.com/category/%e6%96%b0%e8%81%9e%e8%b3%87%e8%a8%8a'
+      },
+      {
+        id: 'hk-icable-2',
+        region: 'hk',
+        sourceId: 'icable',
+        category: 'Education & Greater Bay Area',
+        date: 'Dec 11, 2026',
+        headline: '【有線新聞】大灣區香港學校教育展一連兩日亞博舉行 設即場面試助跨境學童升學',
+        translatedHeadline: 'Greater Bay Area Hong Kong Schools Education Expo opens two-day run at AsiaWorld-Expo with on-site admissions interviews',
+        readingNote: 'Cantonese / Traditional Chinese News Note: 「亞博」(AsiaWorld-Expo); 「即場面試」(on-site interviews); 「銜接課程」(curriculum transition).',
+        summary: 'Over 300 Hong Kong kindergartens, primary, and secondary schools participate in the AsiaWorld-Expo fair to guide mainland and cross-border families on curriculum transition.',
+        paragraphs: [
+          'The two-day Greater Bay Area Hong Kong Schools Education Expo opened on Friday at AsiaWorld-Expo, bringing together more than 300 local kindergartens, primary schools, and secondary institutions with on-site interview booths.',
+          'A secondary school vice-principal advised parents planning to relocate children to Hong Kong for schooling to prepare early so students can adapt smoothly to English-medium instruction and local assessment standards.',
+          'Education Bureau representatives also hosted seminars explaining placement procedures for talent-scheme dependents.'
+        ],
+        url: 'https://www.i-cable.com/category/%e6%96%b0%e8%81%9e%e8%b3%87%e8%a8%8a'
+      },
+      {
+        id: 'hk-icable-3',
+        region: 'hk',
+        sourceId: 'icable',
+        category: 'Healthcare & Public Services',
+        date: 'Dec 11, 2026',
+        headline: '醫管局啟動冬季服務高峰期應對措施 急症室增派人手並擴展遙距醫療診症名額',
+        translatedHeadline: 'Hospital Authority activates winter surge measures, boosting A&E staffing and expanding tele-consultation quotas',
+        readingNote: 'Cantonese / Traditional Chinese News Note: 「醫管局」(Hospital Authority); 「急症室」(Accident & Emergency); 「遙距醫療」(telemedicine).',
+        summary: 'Public hospitals across Hong Kong add temporary convalescent beds, extend general outpatient clinic hours, and expand video consultations as seasonal flu cases rise.',
+        paragraphs: [
+          'The Hospital Authority has activated its winter surge response plan across all seven hospital clusters as seasonal influenza and respiratory admissions climb ahead of colder weather.',
+          'Additional nursing staff and senior doctors have been rostered for Accident and Emergency departments, while public general outpatient clinics will offer extra evening and weekend appointment slots.',
+          'Officials encouraged patients with mild symptoms to utilize expanded tele-consultation and medication delivery services to ease pressure on acute wards.'
+        ],
+        url: 'https://www.i-cable.com/category/%e6%96%b0%e8%81%9e%e8%b3%87%e8%a8%8a'
+      },
+      {
+        id: 'hk-icable-4',
+        region: 'hk',
+        sourceId: 'icable',
+        category: 'Aviation & Transport',
+        date: 'Dec 10, 2026',
+        headline: '香港國際機場三跑道系統全面運作後首個聖誕高峰 單日客運量料突破18萬人次',
+        translatedHeadline: 'Hong Kong International Airport expects daily passenger volume to top 180,000 during first Christmas peak under full Three-Runway operation',
+        readingNote: 'Cantonese / Traditional Chinese News Note: 「三跑道系統」(Three-Runway System); 「單日客運量」(daily passenger throughput).',
+        summary: 'Airport Authority Hong Kong prepares for a major year-end travel surge as airlines add regional and long-haul frequencies utilizing expanded runway capacity.',
+        paragraphs: [
+          'The Airport Authority Hong Kong projected that daily passenger throughput at Chek Lap Kok will exceed 180,000 during the upcoming Christmas and New Year peak—the first year-end holiday rush since the full Three-Runway System entered service.',
+          'Local and international carriers have added extra flights to Tokyo, Taipei, Bangkok, London, and Vancouver to meet strong outbound leisure demand.',
+          'Smart security screening lanes and automated biometric boarding gates have been fully staffed to keep departure wait times under 15 minutes.'
+        ],
+        url: 'https://www.i-cable.com/category/%e6%96%b0%e8%81%9e%e8%b3%87%e8%a8%8a'
+      },
+
+      // ================= 3. JAPAN (NHK News Web Easy) =================
+      {
+        id: 'jp-nhk-1',
+        region: 'jp',
+        sourceId: 'nhk',
+        category: 'Defense & Security',
+        date: 'Dec 11, 2026',
+        headline: '日本政府 新しい防衛の計画をまとめる 5年間で約60兆円の予算を検討',
+        translatedHeadline: 'Japanese government compiles new defense plan, weighing roughly 60 trillion yen ($410B) budget over five years',
+        readingNote: 'Easy Japanese Note: 「防衛」(bouei) = defense; 「約60兆円」(yaku rokujuu-chou en) = approximately 60 trillion yen; 「検討する」(kentou suru) = to examine/consider.',
+        summary: 'Ahead of Prime Minister Sanae Takaichi’s trip to the United States, Tokyo is finalizing an updated five-year national security and defense spending blueprint.',
+        paragraphs: [
+          'The Japanese government is finalizing a revised five-year defense buildup plan worth roughly 60 trillion yen ($410 billion) as Prime Minister Sanae Takaichi prepares to meet U.S. leaders ahead of the G20 summit.',
+          'The updated strategy prioritizes long-range standoff missile stockpiles, unmanned aerial and maritime surveillance drones, and hardened command infrastructure.',
+          'Government officials stated that stable fiscal sources and domestic defense-industrial capacity remain central topics in Diet deliberations.'
+        ],
+        url: 'https://news.web.nhk/news/easy/'
+      },
+      {
+        id: 'jp-nhk-2',
+        region: 'jp',
+        sourceId: 'nhk',
+        category: 'Economy & Wages',
+        date: 'Dec 11, 2026',
+        headline: '働く人の「実質賃金」10か月連続で前の年より増える',
+        translatedHeadline: 'Workers’ inflation-adjusted "real wages" rise year-on-year for the 10th consecutive month',
+        readingNote: 'Easy Japanese Note: 「実質賃金」(jisshitsu chingin) = real wages (adjusted for inflation); 「10か月連続」(jukkagetsu renzoku) = 10 consecutive months.',
+        summary: 'Labor ministry data confirms nominal pay growth of 310,699 yen outpaced consumer price increases for the tenth straight month in Japan.',
+        paragraphs: [
+          'Japan’s Ministry of Health, Labour and Welfare reported that inflation-adjusted real wages rose compared with a year earlier for the tenth consecutive month, supported by sustained spring wage hike momentum.',
+          'Average monthly nominal cash earnings reached 310,699 yen, driven by higher base salaries in manufacturing, information services, and retail.',
+          'Economists noted that continued real wage gains are a key condition watched by the Bank of Japan as it evaluates further monetary policy normalization.'
+        ],
+        url: 'https://news.web.nhk/news/easy/'
+      },
+      {
+        id: 'jp-nhk-3',
+        region: 'jp',
+        sourceId: 'nhk',
+        category: 'Environment & Wildlife',
+        date: 'Dec 11, 2026',
+        headline: '北海道の湖に冬の鳥「ハクチョウ」が1万羽以上飛んでくる',
+        translatedHeadline: 'More than 10,000 winter migratory swans arrive at lakes in Hokkaido',
+        readingNote: 'Easy Japanese Note: 「ハクチョウ」(hakuchou) = swan; 「1万羽以上」(ichiman-ba ijou) = more than 10,000 birds (羽 is the counter for birds).',
+        summary: 'Thousands of whooper swans migrating from Siberia have settled on Lake Kussharo and Lake Utonai in Hokkaido, drawing winter photographers and schoolchildren.',
+        paragraphs: [
+          'More than 10,000 migratory swans have arrived at lakes and wetlands across Hokkaido after flying south from Siberia for the winter season.',
+          'At Lake Kussharo, where natural geothermal hot springs keep parts of the water unfrozen even in sub-zero temperatures, visitors gathered at dawn to watch the birds glide through rising morning mist.',
+          'Local conservation rangers reminded tourists not to feed the wild swans human snacks so the birds maintain healthy natural foraging habits.'
+        ],
+        url: 'https://news.web.nhk/news/easy/'
+      },
+      {
+        id: 'jp-nhk-4',
+        region: 'jp',
+        sourceId: 'nhk',
+        category: 'Culture & Tradition',
+        date: 'Dec 10, 2026',
+        headline: '新しい年の動物「ひつじ」のこけしを作る',
+        translatedHeadline: 'Making traditional kokeshi dolls of the zodiac animal "Sheep" for the new year',
+        readingNote: 'Easy Japanese Note: 「新しい年」(atarashii toshi) = New Year; 「ひつじ」(hitsuji) = sheep (the zodiac sign for 2027); 「こけし」(kokeshi) = traditional wooden dolls from Tohoku.',
+        summary: 'Artisans in Japan’s Tohoku region are hand-carving and painting wooden kokeshi dolls shaped like sheep ahead of the upcoming New Year celebrations.',
+        paragraphs: [
+          'Traditional woodcraft workshops in Miyagi and Yamagata prefectures have entered their busiest season crafting zodiac kokeshi dolls modeled after the sheep ahead of the 2027 New Year.',
+          'Each doll is turned on a lathe from seasoned dogwood and hand-painted with delicate floral motifs and warm winter scarves.',
+          'Craftspeople expressed hope that the gentle expression of the sheep figurines will bring peace and good fortune to households in the coming year.'
+        ],
+        url: 'https://news.web.nhk/news/easy/'
+      },
+
+      // ================= 4. SOUTH KOREA (The Korea Times, Korea Herald & Yonhap News) =================
+      {
+        id: 'kr-yna-1',
+        region: 'kr',
+        sourceId: 'yna',
+        category: 'Markets & Economy',
+        date: 'Dec 11, 2026',
+        headline: '(2nd LD) Seoul stocks crash over 5 pct on AI funding fears, Fed rate outlook; won weakens',
+        summary: 'The benchmark KOSPI tumbled more than 5% on Friday afternoon as foreign investors sold semiconductor heavyweights amid global AI capital-spending jitters.',
+        paragraphs: [
+          'South Korean equities plunged more than 5% on Friday afternoon, with the benchmark KOSPI suffering sharp institutional and foreign outflows led by major memory chipmakers.',
+          'Market analysts in Seoul cited heightened investor scrutiny over global artificial intelligence infrastructure returns alongside a firmer U.S. dollar following Federal Reserve rate commentary.',
+          'The Korean won weakened against the greenback in afternoon Seoul trading, prompting verbal vigilance from foreign-exchange authorities.'
+        ],
+        url: 'https://en.yna.co.kr/news'
+      },
+      {
+        id: 'kr-yna-2',
+        region: 'kr',
+        sourceId: 'yna',
+        category: 'Politics & Judiciary',
+        date: 'Dec 11, 2026',
+        headline: 'Constitutional Court to hold formal justices’ meeting next week over Chief Justice Jo’s impeachment trial',
+        summary: 'Following the National Assembly’s unprecedented impeachment vote, the Constitutional Court prepares procedural timelines and preliminary review.',
+        paragraphs: [
+          'South Korea’s Constitutional Court announced on Friday that it will convene a formal meeting of its justices next week to establish the procedural schedule for the impeachment trial of Supreme Court Chief Justice Jo Hee-de.',
+          'The move follows the National Assembly’s unprecedented passage of an impeachment motion, which has sparked fierce constitutional debate between rival political parties and members of the judiciary.',
+          'Cheong Wa Dae stated that the presidential office respects the parliamentary vote and awaits the Constitutional Court’s impartial deliberation.'
+        ],
+        url: 'https://en.yna.co.kr/'
+      },
+      {
+        id: 'kr-yna-3',
+        region: 'kr',
+        sourceId: 'yna',
+        category: 'Diplomacy & Security',
+        date: 'Dec 11, 2026',
+        headline: 'S. Korea, Australia, Japan discuss regional security and supply chains in 3-way talks',
+        summary: 'Senior diplomats meet to coordinate Indo-Pacific maritime stability, critical minerals resilience, and responses to North Korean ballistic missile launches.',
+        paragraphs: [
+          'Senior diplomatic officials from South Korea, Australia, and Japan held trilateral consultations on Friday to strengthen coordination on Indo-Pacific security and economic resilience.',
+          'The three sides reviewed recent short-range ballistic missile launches by North Korea and reaffirmed close intelligence sharing and deterrence cooperation.',
+          'Delegates also agreed to deepen joint safeguards for critical minerals processing and undersea telecommunications cables.'
+        ],
+        url: 'https://en.yna.co.kr/news'
+      },
+      {
+        id: 'kr-yna-4',
+        region: 'kr',
+        sourceId: 'yna',
+        category: 'Corporate & ASEAN',
+        date: 'Dec 11, 2026',
+        headline: 'Doosan begins construction of 180 bln-won copper-clad laminate plant in Thailand',
+        summary: 'The new Southeast Asian manufacturing hub will supply high-frequency printed circuit board materials for AI servers and networking gear.',
+        paragraphs: [
+          'Doosan Corp. broke ground on Friday on a 180 billion-won ($130 million) manufacturing plant in Thailand dedicated to producing high-end copper-clad laminates (CCL) used in AI accelerator boards.',
+          'Company executives said establishing production in Southeast Asia will diversify supply chains and shorten delivery lead times for global server and telecommunications customers.',
+          'Mass production at the Thai facility is scheduled to begin in the second half of 2027.'
+        ],
+        url: 'https://en.yna.co.kr/news'
+      },
+      {
+        id: 'kr-koreatimes-1',
+        region: 'kr',
+        sourceId: 'koreatimes',
+        category: 'Energy & Consumer Policy',
+        date: 'Dec 11, 2026',
+        headline: 'Korea cuts fuel price caps by W60 per liter, ending 5-month freeze',
+        summary: 'Government lowers ceiling prices on gasoline, diesel, and kerosene starting Saturday as global crude prices ease and the won stabilizes.',
+        paragraphs: [
+          'South Korea will lower its government-imposed retail price ceilings on gasoline, diesel, and kerosene by 60 won ($0.05) per liter starting Saturday, ending a freeze that lasted more than five months.',
+          'The Ministry of Trade, Industry and Resources set the new maximum caps at 1,724 won per liter for gasoline and 1,713 won for diesel, citing lower international refined-product prices.',
+          'Officials said the two-week adjustment aims to ease winter heating and transportation costs for households and small businesses.'
+        ],
+        url: 'https://www.koreatimes.co.kr/economy/policy/20261211/korea-cuts-fuel-price-caps-by-w60-per-liter-ending-5-month-freeze'
+      },
+      {
+        id: 'kr-koreatimes-2',
+        region: 'kr',
+        sourceId: 'koreatimes',
+        category: 'Aviation & Corporate',
+        date: 'Dec 11, 2026',
+        headline: 'Hanjin Group chairman reclaims top shareholder status in Hanjin KAL ahead of Asiana integration',
+        summary: 'Chairman Cho Won-tae solidifies governance control at the Korean Air parent company as the landmark carrier merger enters final operational phases.',
+        paragraphs: [
+          'Hanjin Group and Korean Air Chairman Cho Won-tae has reclaimed his position as the largest single shareholder of holding company Hanjin KAL following recent share purchases.',
+          'Industry observers said the move reinforces management stability as Korean Air completes the operational and fleet integration of Asiana Airlines.',
+          'Shares of Hanjin KAL gained on the announcement as investors welcomed clearer long-term governance.'
+        ],
+        url: 'https://www.koreatimes.co.kr/latest'
+      },
+      {
+        id: 'kr-koreatimes-3',
+        region: 'kr',
+        sourceId: 'koreatimes',
+        category: 'Tech & AI',
+        date: 'Dec 11, 2026',
+        headline: 'AI demand remains strong with rise of AI agents and sovereign AI, says KCCI Chairman Chey Tae-won',
+        summary: 'SK Group and chamber chief tells business forum that autonomous enterprise agents and physical robotics will sustain chip and energy investment.',
+        paragraphs: [
+          'Demand for artificial intelligence infrastructure will continue expanding as autonomous AI agents, physical robotics, and national sovereign-AI platforms create new commercial workloads, Korea Chamber of Commerce and Industry (KCCI) Chairman Chey Tae-won said Friday.',
+          'Speaking to business leaders in Seoul, Chey emphasized that power-grid bottlenecks and memory bandwidth remain the decisive competitive battlegrounds for Korean conglomerates.',
+          'He urged closer public-private investment in clean baseload electricity and AI data-center clusters.'
+        ],
+        url: 'https://www.koreatimes.co.kr/latest'
+      },
+      {
+        id: 'kr-koreatimes-4',
+        region: 'kr',
+        sourceId: 'koreatimes',
+        category: 'Retail & Consumer',
+        date: 'Dec 11, 2026',
+        headline: 'Uniqlo’s S. Korea sales top $1.5 bil. in fiscal 2026, marking milestone two decades after market entry',
+        summary: 'Strong demand for functional winter apparel and flagship store renovations lift annual revenue above 2 trillion won.',
+        paragraphs: [
+          'Japanese casual apparel retailer Uniqlo announced Friday that its annual sales in South Korea exceeded 2 trillion won ($1.5 billion) for the first time in fiscal 2026.',
+          'The milestone comes two decades after the brand opened its first Seoul store, propelled by strong demand for lightweight thermal outerwear and collaborative designer collections.',
+          'Retail analysts noted that expanded regional flagship stores and omnichannel inventory integration boosted foot traffic throughout the year.'
+        ],
+        url: 'https://www.koreatimes.co.kr/latest'
+      },
+      {
+        id: 'kr-koreaherald-1',
+        region: 'kr',
+        sourceId: 'koreaherald',
+        category: 'Presidency & Seoul',
+        date: 'Dec 11, 2026',
+        headline: 'New address, Mr. President? Lee registers Cheong Wa Dae as home at local community center',
+        summary: 'President Lee Jae Myung takes a numbered ticket at Jongno-gu’s Cheongun Hyoja-dong service center to file his change-of-address paperwork.',
+        paragraphs: [
+          'President Lee Jae Myung visited a neighborhood community service center in Jongno-gu, central Seoul, on Friday morning to officially register his new residential address following his move from Hannam-dong to Cheong Wa Dae.',
+          'Like any ordinary citizen, Lee drew a numbered waiting ticket at the Cheongun Hyoja-dong Community Service Center before handing over his ID card and change-of-address form at the counter.',
+          'Presidential aides said the move marks the full restoration of Cheong Wa Dae as both the working office and official residence.'
+        ],
+        url: 'https://www.koreaherald.com/article/10966806'
+      },
+      {
+        id: 'kr-koreaherald-2',
+        region: 'kr',
+        sourceId: 'koreaherald',
+        category: 'Tech & Wearables',
+        date: 'Dec 11, 2026',
+        headline: 'Samsung’s AI glasses debut in South Korea amid sold-out preorders with Gentle Monster and Warby Parker',
+        summary: 'Jointly developed with Google, the multimodal smart eyewear sees initial batches sell out as second-wave orders push delivery to March.',
+        paragraphs: [
+          'Sales of Samsung Electronics and Google’s jointly developed artificial intelligence smart glasses began in South Korea on Thursday, with initial allocations selling out across flagship Seoul boutiques.',
+          'Designed in partnership with Korean eyewear label Gentle Monster and U.S. brand Warby Parker, the lightweight frames feature real-time voice translation, visual object recognition, and turn-by-turn navigation.',
+          'Samsung officials said customers placing orders in the current second preorder wave are scheduled to receive deliveries by mid-March.'
+        ],
+        url: 'https://www.koreaherald.com/'
+      },
+      {
+        id: 'kr-koreaherald-3',
+        region: 'kr',
+        sourceId: 'koreaherald',
+        category: 'Regional Security',
+        date: 'Dec 11, 2026',
+        headline: 'Japan sets $410 billion defence plan as US presses allies to raise military spending',
+        summary: 'Tokyo’s five-year security overhaul follows Washington’s praise for South Korea’s pledge to lift defence outlays toward 3.5% of GDP.',
+        paragraphs: [
+          'Prime Minister Sanae Takaichi’s government is preparing to unveil a $410 billion five-year defence spending blueprint ahead of her trip to the United States for the G20 summit.',
+          'The plan comes days after U.S. Defense Secretary Pete Hegseth urged Indo-Pacific allies to share greater security burdens while highlighting South Korea’s commitment to raise defence expenditure to 3.5% of GDP.',
+          'Regional security analysts in Seoul said Tokyo’s expanded missile and surveillance posture will reshape trilateral deterrence planning in Northeast Asia.'
+        ],
+        url: 'https://www.koreaherald.com/article/10967289'
+      },
+      {
+        id: 'kr-koreaherald-4',
+        region: 'kr',
+        sourceId: 'koreaherald',
+        category: 'Judiciary & Society',
+        date: 'Dec 11, 2026',
+        headline: 'Backlash over chief justice impeachment spreads from courts to university law campuses',
+        summary: 'Judges’ associations and constitutional law professors issue statements warning against political pressure on judicial independence.',
+        paragraphs: [
+          'Debate over the National Assembly’s impeachment of Supreme Court Chief Justice Jo Hee-de has spread beyond courthouse corridors to university law faculties across South Korea.',
+          'Several regional judges’ councils and constitutional scholars published joint statements warning that impeaching the head of the judiciary risks undermining the separation of powers.',
+          'Rival lawmakers remained sharply divided ahead of next week’s preliminary Constitutional Court conference.'
+        ],
+        url: 'https://www.koreaherald.com/'
+      },
+
+      // ================= 5. CHINA & ASIA BUSINESS (Nikkei Chinese / 日經中文網) =================
+      {
+        id: 'asia-nikkei-1',
+        region: 'asia',
+        sourceId: 'nikkei',
+        category: 'Tech & Supply Chain',
+        date: 'Dec 11, 2026',
+        headline: '中國2027年經濟方針：引領新一輪科技革命，加快構建自主半導體供應鏈',
+        translatedHeadline: 'China’s 2027 economic policy blueprint: Lead a new wave of tech innovation and accelerate domestic semiconductor self-reliance',
+        readingNote: 'Market Insight: Beijing prioritizes domestic AI chip tooling, optoelectronic integration, and industrial robotics as U.S. export scrutiny tightens.',
+        summary: 'Policy planners outline 2027 industrial priorities centered on indigenous semiconductor equipment, AI foundational models, and domestic demand stabilization.',
+        paragraphs: [
+          'Chinese economic policymakers have placed technological self-reliance and next-generation AI infrastructure at the center of their 2027 economic policy blueprint, seeking to insulate domestic industries from tightened U.S. export controls.',
+          'Priority capital allocations will target domestic lithography components, optoelectronic fusion chips, and embodied humanoid robotics across manufacturing hubs.',
+          'Economists noted that authorities are simultaneously rolling out targeted fiscal measures to bolster household consumption and stabilize property-sector credit.'
+        ],
+        url: 'https://zh.cn.nikkei.com/'
+      },
+      {
+        id: 'asia-nikkei-2',
+        region: 'asia',
+        sourceId: 'nikkei',
+        category: 'Global Trade',
+        date: 'Dec 11, 2026',
+        headline: '中國11月對美出口增40%，增速創5年半新高',
+        translatedHeadline: 'China’s exports to the US surge 40% in November, hitting a 5.5-year growth high',
+        readingNote: 'Market Insight: Front-loading of electronics and EV components following the bilateral tariff truce propelled November export growth.',
+        summary: 'Chinese customs figures show exports to the United States jumped 40% year-on-year in November, driving total export growth above 30%.',
+        paragraphs: [
+          'China’s exports to the United States surged 40% year-on-year in November—the fastest pace in five and a half years—propelled by strong shipments of personal computers, consumer electronics, and automotive components.',
+          'Trade economists attributed the spike to importers accelerating orders during the U.S.-China tariff truce window and robust year-end retail restocking.',
+          'Overall exports rose 30.2% in November, extending a 13-month streak of year-on-year expansion.'
+        ],
+        url: 'https://zh.cn.nikkei.com/'
+      },
+      {
+        id: 'asia-nikkei-3',
+        region: 'asia',
+        sourceId: 'nikkei',
+        category: 'Corporate & Autos',
+        date: 'Dec 11, 2026',
+        headline: '本田換帥，將經營託付給49歲軟體定義汽車負責人四竈真人',
+        translatedHeadline: 'Honda names 49-year-old software-defined vehicle chief Makoto Shikama as next president',
+        readingNote: 'Market Insight: Honda turns to a 40-something engineering leader to accelerate EV platform software and global competitiveness.',
+        summary: 'Honda Motor taps 49-year-old director Makoto Shikama—architect of its software-defined vehicle strategy—to lead the automaker’s next phase of electrification.',
+        paragraphs: [
+          'Honda Motor has announced a generational leadership transition, appointing 49-year-old director Makoto Shikama—who has spearheaded the automaker’s software-defined vehicle (SDV) development—as its next president.',
+          'The move mirrors Honda’s historic handover to younger engineers during past technological turning points as Japanese automakers confront fierce EV competition in China and Southeast Asia.',
+          'Shikama is expected to accelerate in-house vehicle operating systems, battery partnerships, and next-generation hybrid rollouts.'
+        ],
+        url: 'https://zh.cn.nikkei.com/'
+      },
+      {
+        id: 'asia-nikkei-4',
+        region: 'asia',
+        sourceId: 'nikkei',
+        category: 'Semiconductors',
+        date: 'Dec 10, 2026',
+        headline: '日本Rapidus推遲主力AI半導體量產，2奈米高性能產品延至2028年度以後',
+        translatedHeadline: 'Japan’s Rapidus delays mass production of flagship high-performance 2nm AI chips until fiscal 2028 or later',
+        readingNote: 'Market Insight: Technical complexity in advanced packaging and yield ramp-up prompts a phased two-stage production schedule in Hokkaido.',
+        summary: 'Japanese state-backed foundry venture Rapidus splits its 2-nanometer roadmap into two phases due to technical hurdles in high-performance AI chip manufacturing.',
+        paragraphs: [
+          'Japanese semiconductor venture Rapidus will split its 2-nanometer mass-production schedule into two phases, pushing full-scale output of high-performance AI processors back to fiscal 2028 or later.',
+          'While initial pilot production of standard 2nm logic wafers in Chitose, Hokkaido remains slated for the second half of fiscal 2027, higher-complexity AI designs require additional yield optimization.',
+          'Industry analysts noted the delay highlights the steep engineering hurdles involved in catching up with TSMC and Samsung Foundry.'
+        ],
+        url: 'https://zh.cn.nikkei.com/'
+      },
+
+      // ================= 6. GLOBAL MARKETS & WORLD (Financial Times & CNBC World) =================
+      {
+        id: 'world-ft-1',
+        region: 'world',
+        sourceId: 'ft',
+        category: 'US Economy & Fed',
+        date: 'Dec 11, 2026',
+        headline: 'Federal Reserve ignores Donald Trump’s demands for deep interest rate cuts',
+        summary: 'US central bank policymakers hold firm against White House pressure for aggressive easing as Trump attacks the Fed on social media.',
+        paragraphs: [
+          'Federal Reserve policymakers have pushed back against President Donald Trump’s demands for steep interest rate cuts, signaling that sticky inflation and fiscal deficits require a cautious policy path.',
+          'Following Wednesday’s policy meeting, Trump lashed out on Truth Social, accusing central bankers of “doing everything possible to kill the potentially Greatest Economy in the History of America.”',
+          'Bond investors told the Financial Times that the clash underscores growing tension between monetary independence and widening U.S. federal borrowing.'
+        ],
+        url: 'https://www.ft.com/content/1c184e65-c6b5-41b0-a15f-faab9e49046f?syn-25a6b1a6=1'
+      },
+      {
+        id: 'world-ft-2',
+        region: 'world',
+        sourceId: 'ft',
+        category: 'Tech & Regulation',
+        date: 'Dec 11, 2026',
+        headline: 'Nvidia hit with grand jury subpoena over Singapore client Megaspeed amid China chip-smuggling probe',
+        summary: 'US prosecutors intensify scrutiny of whether high-end AI processors were covertly routed to restricted Chinese entities via Southeast Asia.',
+        paragraphs: [
+          'Nvidia has disclosed that it received a federal grand jury subpoena seeking records related to Megaspeed, a Singapore-based cloud client under U.S. investigation for allegedly smuggling restricted AI chips into China.',
+          'The subpoena marks a significant escalation in Washington’s enforcement of semiconductor export controls as lawmakers grill tech executives on third-country diversion.',
+          'Nvidia said it is cooperating fully with investigators and requires all distributors and data-center partners to comply strictly with U.S. export laws.'
+        ],
+        url: 'https://www.ft.com/technology'
+      },
+      {
+        id: 'world-ft-3',
+        region: 'world',
+        sourceId: 'ft',
+        category: 'US Fiscal Policy',
+        date: 'Dec 11, 2026',
+        headline: 'US budget watchdog warns Washington is heading for fiscal reckoning as debt interest tops $1tn',
+        summary: 'Congressional Budget Office director Phillip Swagel warns annual interest payments now exceed the entire national defence budget.',
+        paragraphs: [
+          'America’s non-partisan budget watchdog has warned that Washington is heading toward a fiscal reckoning as annual interest payments on the national debt surpass $1 trillion—exceeding the entire U.S. defence budget.',
+          'Congressional Budget Office director Phillip Swagel told the Financial Times that neither political party has shown willingness to curb entitlement growth or raise tax revenues.',
+          'Treasury strategists warned that rising debt-service costs leave policymakers with far less fiscal room to respond to future economic downturns.'
+        ],
+        url: 'https://www.ft.com/world/us'
+      },
+      {
+        id: 'world-ft-4',
+        region: 'world',
+        sourceId: 'ft',
+        category: 'UK & Global Markets',
+        date: 'Dec 10, 2026',
+        headline: 'FTSE 100 outpaces Wall Street’s S&P 500 over one-year and five-year horizons on value rotation',
+        summary: 'Global asset managers rotate into London-listed financials, energy majors, and defence contractors as mega-cap tech valuations wobble.',
+        paragraphs: [
+          'London’s blue-chip FTSE 100 index has outpaced Wall Street’s S&P 500 across both the past 12 months and a five-year horizon, buoyed by strong dividend yields and a global rotation away from richly valued U.S. tech stocks.',
+          'Portfolio managers highlighted surging earnings across UK banks, aerospace-defence contractors, and commodity producers.',
+          'Strategists said persistent anxieties over AI capital-expenditure payoffs on Wall Street have prompted institutional funds to diversify into European value equities.'
+        ],
+        url: 'https://www.ft.com/markets'
+      },
+      {
+        id: 'world-cnbc-1',
+        region: 'world',
+        sourceId: 'cnbc',
+        category: 'AI & Semiconductors',
+        date: 'Dec 11, 2026',
+        headline: 'Lawmakers grill Nvidia CEO Jensen Huang on Capitol Hill over AI chips diverted to China',
+        summary: 'Bipartisan members of Congress question whether export controls are enforceable after reports of restricted GPUs reaching Chinese AI labs.',
+        paragraphs: [
+          'Nvidia chief executive Jensen Huang faced pointed questioning from lawmakers on Capitol Hill regarding how restricted high-performance AI chips were diverted to buyers in China despite U.S. export bans.',
+          'Members of the House Intelligence Committee pressed Huang on due-diligence checks for overseas cloud resellers and sovereign AI infrastructure deals.',
+          'Wall Street analysts told CNBC that tighter end-user tracking rules could add compliance costs across global server supply chains.'
+        ],
+        url: 'https://www.cnbc.com/world/?region=world'
+      },
+      {
+        id: 'world-cnbc-2',
+        region: 'world',
+        sourceId: 'cnbc',
+        category: 'Tech & Space',
+        date: 'Dec 11, 2026',
+        headline: 'Tesla and SpaceX call off mega-merger talks following investor pushback',
+        summary: 'Elon Musk’s electric-vehicle and spaceflight companies end discussions over a potential corporate combination.',
+        paragraphs: [
+          'Tesla and SpaceX have terminated discussions regarding a potential mega-merger, putting an end to weeks of Wall Street speculation over a combined corporate structure.',
+          'Institutional shareholders had raised sharp governance and valuation questions over folding the capital-intensive rocket and Starlink satellite operator into publicly traded Tesla.',
+          'Both companies will continue existing commercial engineering collaborations while remaining separate corporate entities.'
+        ],
+        url: 'https://www.cnbc.com/world/?region=world'
+      },
+      {
+        id: 'world-cnbc-3',
+        region: 'world',
+        sourceId: 'cnbc',
+        category: 'Artificial Intelligence',
+        date: 'Dec 11, 2026',
+        headline: 'Anthropic delays next frontier AI model release to complete additional safety evaluations',
+        summary: 'The AI safety lab pushes back its flagship model launch to run extended red-teaming on autonomous coding and cyber capabilities.',
+        paragraphs: [
+          'Artificial intelligence developer Anthropic has delayed the commercial release of its next frontier language model in order to complete extended safety and alignment evaluations.',
+          'People familiar with the decision told CNBC that internal red-teaming teams requested extra testing around autonomous software-engineering agents and cybersecurity safeguards.',
+          'The delay underscores intensifying competition among frontier AI labs to balance rapid capability leaps with enterprise safety assurances.'
+        ],
+        url: 'https://www.cnbc.com/world/?region=world'
+      },
+      {
+        id: 'world-cnbc-4',
+        region: 'world',
+        sourceId: 'cnbc',
+        category: 'Currencies & Central Banks',
+        date: 'Dec 11, 2026',
+        headline: 'Yen could strengthen to 130 per dollar by mid-2027 as rate gap narrows, currency strategist says',
+        summary: 'Economists expect quarterly Bank of Japan rate hikes toward 2% while U.S. yields peak, setting up a major unwind in yen shorts.',
+        paragraphs: [
+          'The Japanese yen could rally toward 130 per U.S. dollar by mid-2027 as the Bank of Japan continues raising interest rates while U.S. Treasury yields stabilize, currency strategists told CNBC.',
+          'Economists surveyed by CNBC project the BOJ will hike rates roughly once per quarter through March, potentially bringing its policy rate toward 2% by July 2027.',
+          'A narrowing U.S.-Japan interest rate differential is expected to encourage Japanese institutional investors to repatriate overseas bond holdings.'
+        ],
+        url: 'https://www.cnbc.com/world/?region=world'
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const state = {
+      articles: [...CURATED_ARTICLES],
+      selectedRegion: 'all',
+      selectedSource: 'all',
+      searchQuery: '',
+      onlySaved: false,
+      bookmarks: new Set(JSON.parse(localStorage.getItem('global_pulse_bookmarks_v1') || '[]')),
+      activeArticleId: null,
+      isSyncing: false
+    };
+
+    /**
+     * Escape HTML entities safely
+     */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Resolve external article URL — routes Financial Times (ft.com) links via removepaywall.co
+     */
+    function resolveArticleUrl(article) {
+      const rawUrl = article.url || SOURCES[article.sourceId]?.url || '#';
+      if (article.sourceId === 'ft' || rawUrl.includes('ft.com')) {
+        return `https://removepaywall.co/search?ui=en&url=${encodeURIComponent(rawUrl)}`;
+      }
+      return rawUrl;
+    }
+
+    /**
+     * Show notification banner
+     */
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const dot = document.getElementById('statusDot');
+      const msg = document.getElementById('statusMessage');
+
+      banner.className = 'rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 shadow-xs';
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 bg-emerald-500';
+      } else {
+        banner.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-900');
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 bg-indigo-500';
+      }
+
+      msg.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    /**
+     * Update regional article counts in the tab bar
+     */
+    function updateCounts() {
+      const counts = { all: state.articles.length, uk: 0, hk: 0, jp: 0, kr: 0, asia: 0, world: 0 };
+      state.articles.forEach((a) => {
+        if (counts[a.region] !== undefined) counts[a.region]++;
+      });
+
+      Object.keys(counts).forEach((key) => {
+        const el = document.getElementById(`count-${key}`);
+        if (el) el.textContent = counts[key];
+      });
+    }
+
+    /**
+     * Update saved bookmarks badge count
+     */
+    function updateSavedBadge() {
+      const badge = document.getElementById('savedBadge');
+      if (badge) badge.textContent = state.bookmarks.size;
+    }
+
+    /**
+     * Render the 11-publication directory cards
+     */
+    function renderSourceDirectory() {
+      const grid = document.getElementById('sourceDirectoryGrid');
+      const clearBtn = document.getElementById('clearSourceFilterBtn');
+
+      if (state.selectedSource !== 'all') {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const sourceCounts = {};
+      state.articles.forEach((a) => {
+        sourceCounts[a.sourceId] = (sourceCounts[a.sourceId] || 0) + 1;
+      });
+
+      grid.innerHTML = Object.values(SOURCES).map((src) => {
+        const isSelected = state.selectedSource === src.id;
+        const reg = REGIONS[src.region];
+        const count = sourceCounts[src.id] || 0;
+        const directHref = src.id === 'ft'
+          ? `https://removepaywall.co/search?ui=en&url=${encodeURIComponent(src.url)}`
+          : src.url;
+
+        return `
+          <div
+            data-source-card="${src.id}"
+            class="group flex items-center justify-between gap-2 p-2.5 rounded-xl border transition cursor-pointer ${
+              isSelected
+                ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
+                : 'bg-stone-50/70 hover:bg-white text-zinc-800 border-stone-200 hover:border-stone-300'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${src.dotClass}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">${escapeHtml(src.name)}</div>
+                <div class="text-[11px] truncate ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}">
+                  ${reg.flag} ${escapeHtml(src.domain)} • ${count}
+                </div>
+              </div>
+            </div>
+            <a
+              href="${directHref}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="event.stopPropagation()"
+              title="Open ${escapeHtml(src.name)} website"
+              class="p-1.5 rounded-lg shrink-0 transition ${
+                isSelected ? 'text-zinc-300 hover:bg-zinc-800 hover:text-white' : 'text-zinc-400 hover:bg-stone-200 hover:text-zinc-800'
+              }"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-source-card]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const srcId = card.getAttribute('data-source-card');
+          state.selectedSource = state.selectedSource === srcId ? 'all' : srcId;
+          renderSourceDirectory();
+          renderNews();
+        });
+      });
+    }
+
+    /**
+     * Filter and render regional news sections & headline cards
+     */
+    function renderNews() {
+      const container = document.getElementById('newsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.articles.filter((article) => {
+        if (state.selectedRegion !== 'all' && article.region !== state.selectedRegion) return false;
+        if (state.selectedSource !== 'all' && article.sourceId !== state.selectedSource) return false;
+        if (state.onlySaved && !state.bookmarks.has(article.id)) return false;
+
+        if (query) {
+          const srcName = SOURCES[article.sourceId]?.name || '';
+          const haystack = [
+            article.headline,
+            article.translatedHeadline,
+            article.summary,
+            article.category,
+            srcName
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const regionOrder = ['uk', 'hk', 'jp', 'kr', 'asia', 'world'];
+      const sectionsHtml = regionOrder.map((regKey) => {
+        const regionArticles = filtered.filter((a) => a.region === regKey);
+        if (regionArticles.length === 0) return '';
+
+        const reg = REGIONS[regKey];
+        const cardsHtml = regionArticles.map((article) => {
+          const src = SOURCES[article.sourceId];
+          const isSaved = state.bookmarks.has(article.id);
+          const isFt = article.sourceId === 'ft';
+
+          return `
+            <article
+              data-article-id="${article.id}"
+              class="group bg-white rounded-2xl border border-stone-200 hover:border-zinc-400 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-md transition cursor-pointer"
+            >
+              <div class="space-y-2.5">
+                <!-- Source & Date Row -->
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${src.badgeClass}">
+                      ${escapeHtml(src.name)}
+                    </span>
+                    ${article.isLive ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800">LIVE</span>' : ''}
+                    ${isFt ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-pink-100 text-pink-800">via removepaywall.co</span>' : ''}
+                  </div>
+                  <button
+                    type="button"
+                    data-bookmark-btn="${article.id}"
+                    onclick="event.stopPropagation(); toggleBookmark('${article.id}')"
+                    title="${isSaved ? 'Remove bookmark' : 'Save story'}"
+                    class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-500 hover:bg-stone-100 transition cursor-pointer"
+                  >
+                    <svg class="w-4 h-4 ${isSaved ? 'text-amber-500 fill-amber-500' : ''}" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Headline -->
+                <h3 class="font-serif-editorial text-base sm:text-lg font-bold text-zinc-900 group-hover:text-indigo-700 transition leading-snug">
+                  ${escapeHtml(article.headline)}
+                </h3>
+
+                <!-- English Translation Preview for Japanese / Chinese Headlines -->
+                ${article.translatedHeadline ? `
+                  <p class="text-xs font-medium text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2 leading-relaxed">
+                    EN: ${escapeHtml(article.translatedHeadline)}
+                  </p>
+                ` : ''}
+
+                <!-- Summary -->
+                <p class="text-xs sm:text-sm text-zinc-600 line-clamp-3 leading-relaxed">
+                  ${escapeHtml(article.summary)}
+                </p>
+              </div>
+
+              <!-- Footer Metadata -->
+              <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-zinc-500">
+                <span class="font-medium text-zinc-600 truncate">${escapeHtml(article.category)}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span>${escapeHtml(article.date)}</span>
+                  <span class="font-semibold text-zinc-900 group-hover:translate-x-0.5 transition">Read →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section class="space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 border-b border-stone-200 pb-2.5">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-zinc-900 flex items-center gap-2">
+                  <span>${reg.flag}</span>
+                  <span>${escapeHtml(reg.name)}</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-200 text-zinc-700">${regionArticles.length}</span>
+                </h2>
+                <p class="text-xs text-zinc-500 mt-0.5">${escapeHtml(reg.subtitle)}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      container.innerHTML = sectionsHtml;
+
+      container.querySelectorAll('[data-article-id]').forEach((card) => {
+        card.addEventListener('click', () => {
+          openArticleModal(card.getAttribute('data-article-id'));
+        });
+      });
+    }
+
+    /**
+     * Open Article Reader Modal
+     */
+    function openArticleModal(articleId) {
+      const article = state.articles.find((a) => a.id === articleId);
+      if (!article) return;
+
+      state.activeArticleId = article.id;
+      const src = SOURCES[article.sourceId];
+      const reg = REGIONS[article.region];
+      const resolvedUrl = resolveArticleUrl(article);
+      const isFt = article.sourceId === 'ft' || (article.url && article.url.includes('ft.com'));
+
+      document.getElementById('modalRegionBadge').textContent = `${reg.flag} ${reg.name}`;
+      const srcBadge = document.getElementById('modalSourceBadge');
+      srcBadge.textContent = src.name;
+      srcBadge.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${src.badgeClass}`;
+      document.getElementById('modalDate').textContent = article.date;
+      document.getElementById('modalCategory').textContent = article.category;
+      document.getElementById('modalHeadline').textContent = article.headline;
+
+      // Translation / Reading Aid Box
+      const transBox = document.getElementById('modalTranslationBox');
+      const transContent = document.getElementById('modalTranslationContent');
+      const toggleBtn = document.getElementById('toggleTranslationBtn');
+      if (article.translatedHeadline || article.readingNote) {
+        transBox.classList.remove('hidden');
+        transContent.classList.remove('hidden');
+        toggleBtn.textContent = 'Hide';
+        document.getElementById('modalTranslatedHeadline').textContent = article.translatedHeadline || '';
+        document.getElementById('modalReadingNote').textContent = article.readingNote || '';
+      } else {
+        transBox.classList.add('hidden');
+      }
+
+      // Paragraphs
+      const paraContainer = document.getElementById('modalParagraphs');
+      const paras = Array.isArray(article.paragraphs) && article.paragraphs.length > 0
+        ? article.paragraphs
+        : [article.summary];
+      paraContainer.innerHTML = paras.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+
+      // External Link & Paywall Bypass Notice
+      const extLink = document.getElementById('modalExternalLink');
+      const extLabel = document.getElementById('modalExternalLinkLabel');
+      const paywallNotice = document.getElementById('modalPaywallNotice');
+
+      extLink.href = resolvedUrl;
+      if (isFt) {
+        extLabel.textContent = 'Read FT via removepaywall.co';
+        paywallNotice.classList.remove('hidden');
+      } else {
+        extLabel.textContent = `Read on ${src.name}`;
+        paywallNotice.classList.add('hidden');
+      }
+
+      updateModalBookmarkState();
+      document.getElementById('articleModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    /**
+     * Close Article Reader Modal
+     */
+    function closeArticleModal() {
+      state.activeArticleId = null;
+      document.getElementById('articleModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    /**
+     * Update bookmark icon state inside modal
+     */
+    function updateModalBookmarkState() {
+      if (!state.activeArticleId) return;
+      const icon = document.getElementById('modalBookmarkIcon');
+      const isSaved = state.bookmarks.has(state.activeArticleId);
+      if (isSaved) {
+        icon.classList.add('text-amber-500', 'fill-amber-500');
+        icon.setAttribute('fill', 'currentColor');
+      } else {
+        icon.classList.remove('text-amber-500', 'fill-amber-500');
+        icon.setAttribute('fill', 'none');
+      }
+    }
+
+    /**
+     * Toggle Bookmark & Persist to localStorage
+     */
+    function toggleBookmark(articleId) {
+      if (!articleId) return;
+      if (state.bookmarks.has(articleId)) {
+        state.bookmarks.delete(articleId);
+      } else {
+        state.bookmarks.add(articleId);
+      }
+      try {
+        localStorage.setItem('global_pulse_bookmarks_v1', JSON.stringify(Array.from(state.bookmarks)));
+      } catch (e) {
+        // Ignore storage quota errors in restricted frames
+      }
+      updateSavedBadge();
+      updateModalBookmarkState();
+      renderNews();
+    }
+
+    /**
+     * Live RSS/CORS-Proxy Sync across all 11 publications with multi-proxy fallback
+     */
+    async function syncLiveFeeds(isAutoSync = false) {
+      if (state.isSyncing) return;
+      state.isSyncing = true;
+
+      const syncBtn = document.getElementById('syncBtn');
+      const syncIcon = document.getElementById('syncIcon');
+      const syncLabel = document.getElementById('syncBtnLabel');
+
+      syncBtn.disabled = true;
+      syncIcon.classList.add('animate-spin');
+      syncLabel.textContent = 'Reloading...';
+
+      if (!isAutoSync) {
+        state.articles = [...CURATED_ARTICLES];
+        updateCounts();
+        renderSourceDirectory();
+        renderNews();
+      }
+
+      let newlyAddedCount = 0;
+
+      const parseXmlItems = (xmlText, srcKey, src) => {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+        const items = Array.from(xmlDoc.querySelectorAll('item, entry')).slice(0, 6);
+
+        return items.map((item, idx) => {
+          const title = (item.querySelector('title')?.textContent || '').trim();
+          const linkEl = item.querySelector('link');
+          const link = (linkEl?.getAttribute('href') || linkEl?.textContent || src.url).trim();
+          const rawDesc = (item.querySelector('description, summary, content')?.textContent || '').replace(/<[^>]*>/g, '').trim();
+          const pubDate = (item.querySelector('pubDate, updated, published')?.textContent || 'Dec 11, 2026').trim();
+
+          if (!title) return null;
+
+          return {
+            id: `live-${srcKey}-${idx}-${Date.now()}`,
+            region: src.region,
+            sourceId: src.id,
+            category: 'Live Feed Dispatch',
+            date: pubDate.slice(0, 16),
+            headline: title,
+            summary: rawDesc ? rawDesc.slice(0, 220) + (rawDesc.length > 220 ? '...' : '') : `Live headline retrieved from ${src.name}.`,
+            paragraphs: [
+              rawDesc || `Live headline retrieved directly from ${src.name}'s public RSS feed.`,
+              `Click the reader button below to open the full coverage.`
+            ],
+            url: link,
+            isLive: true
+          };
+        }).filter(Boolean);
+      };
+
+      const fetchSourceFeed = async (srcKey) => {
+        const src = SOURCES[srcKey];
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+        try {
+          const rss2jsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.rssUrl)}`;
+          const res1 = await fetch(rss2jsonUrl, { signal: controller.signal });
+          if (res1.ok) {
+            const json = await res1.json();
+            if (json && json.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
+              clearTimeout(timeoutId);
+              return json.items.slice(0, 6).map((item, idx) => {
+                const cleanDesc = (item.description || item.content || '').replace(/<[^>]*>/g, '').trim();
+                return {
+                  id: `live-${srcKey}-${idx}-${Date.now()}`,
+                  region: src.region,
+                  sourceId: src.id,
+                  category: 'Live RSS Dispatch',
+                  date: (item.pubDate || 'Today').slice(0, 16),
+                  headline: (item.title || '').trim(),
+                  summary: cleanDesc ? cleanDesc.slice(0, 220) + (cleanDesc.length > 220 ? '...' : '') : `Live headline retrieved from ${src.name}.`,
+                  paragraphs: [
+                    cleanDesc || `Live headline retrieved from ${src.name}'s RSS feed.`,
+                    `Click the button below to view the full story.`
+                  ],
+                  url: item.link || src.url,
+                  isLive: true
+                };
+              }).filter((x) => x.headline);
+            }
+          }
+
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(src.rssUrl)}`;
+          const res2 = await fetch(proxyUrl, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res2.ok) return [];
+
+          const data = await res2.json();
+          if (!data || !data.contents) return [];
+          return parseXmlItems(data.contents, srcKey, src);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          return [];
+        }
+      };
+
+      try {
+        const results = await Promise.all(Object.keys(SOURCES).map((key) => fetchSourceFeed(key)));
+        const existingHeadlines = new Set(state.articles.map((a) => a.headline.toLowerCase()));
+
+        results.flat().forEach((liveItem) => {
+          if (!existingHeadlines.has(liveItem.headline.toLowerCase())) {
+            state.articles.unshift(liveItem);
+            existingHeadlines.add(liveItem.headline.toLowerCase());
+            newlyAddedCount++;
+          }
+        });
+
+        updateCounts();
+        renderSourceDirectory();
+        renderNews();
+
+        if (!isAutoSync) {
+          if (newlyAddedCount > 0) {
+            showBanner(`Reloaded all 11 feeds and added ${newlyAddedCount} live headline${newlyAddedCount > 1 ? 's' : ''}.`, 'success');
+          } else {
+            showBanner(`Reloaded the latest Dec 11, 2026 edition (${state.articles.length} stories across 11 publications).`, 'info');
+          }
+        }
+      } catch (e) {
+        if (!isAutoSync) {
+          showBanner('Reloaded the latest Dec 11, 2026 edition across all 11 publications.', 'info');
+        }
+      } finally {
+        state.isSyncing = false;
+        syncBtn.disabled = false;
+        syncIcon.classList.remove('animate-spin');
+        syncLabel.textContent = 'Reload Feeds';
+      }
+    }
+
+    /**
+     * Event Listeners & Initialization
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Region tabs
+      document.querySelectorAll('.region-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.region-tab').forEach((t) => {
+            t.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
+            t.classList.add('bg-white', 'text-zinc-700', 'border', 'border-stone-200');
+          });
+          tab.classList.remove('bg-white', 'text-zinc-700', 'border', 'border-stone-200');
+          tab.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
+
+          state.selectedRegion = tab.getAttribute('data-region');
+          renderNews();
+        });
+      });
+
+      // Search input
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderNews();
+      });
+
+      // Saved filter button
+      const savedBtn = document.getElementById('savedFilterBtn');
+      savedBtn.addEventListener('click', () => {
+        state.onlySaved = !state.onlySaved;
+        if (state.onlySaved) {
+          savedBtn.classList.remove('bg-white', 'text-zinc-700', 'border-stone-200');
+          savedBtn.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
+        } else {
+          savedBtn.classList.add('bg-white', 'text-zinc-700', 'border-stone-200');
+          savedBtn.classList.remove('bg-amber-50', 'text-amber-900', 'border-amber-300');
+        }
+        renderNews();
+      });
+
+      // Clear outlet filter button
+      document.getElementById('clearSourceFilterBtn').addEventListener('click', () => {
+        state.selectedSource = 'all';
+        renderSourceDirectory();
+        renderNews();
+      });
+
+      // Reset all filters button
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.selectedRegion = 'all';
+        state.selectedSource = 'all';
+        state.searchQuery = '';
+        state.onlySaved = false;
+        document.getElementById('searchInput').value = '';
+        savedBtn.classList.add('bg-white', 'text-zinc-700', 'border-stone-200');
+        savedBtn.classList.remove('bg-amber-50', 'text-amber-900', 'border-amber-300');
+
+        document.querySelectorAll('.region-tab').forEach((t) => {
+          const isAll = t.getAttribute('data-region') === 'all';
+          t.classList.toggle('bg-zinc-900', isAll);
+          t.classList.toggle('text-white', isAll);
+          t.classList.toggle('shadow-xs', isAll);
+          t.classList.toggle('bg-white', !isAll);
+          t.classList.toggle('text-zinc-700', !isAll);
+          t.classList.toggle('border', !isAll);
+          t.classList.toggle('border-stone-200', !isAll);
+        });
+
+        renderSourceDirectory();
+        renderNews();
+      });
+
+      // Live Sync / Reload button
+      document.getElementById('syncBtn').addEventListener('click', () => syncLiveFeeds(false));
+
+      // Banner dismiss
+      document.getElementById('dismissBannerBtn').addEventListener('click', () => {
+        document.getElementById('statusBanner').classList.add('hidden');
+      });
+
+      // Modal close controls
+      document.getElementById('closeModalBtn').addEventListener('click', closeArticleModal);
+      document.getElementById('modalFooterCloseBtn').addEventListener('click', closeArticleModal);
+      document.getElementById('articleModal').addEventListener('click', (e) => {
+        if (e.target.id === 'articleModal') closeArticleModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeArticleModal();
+      });
+
+      // Modal bookmark button
+      document.getElementById('modalBookmarkBtn').addEventListener('click', () => {
+        if (state.activeArticleId) toggleBookmark(state.activeArticleId);
+      });
+
+      // Modal translation toggle
+      document.getElementById('toggleTranslationBtn').addEventListener('click', (e) => {
+        const content = document.getElementById('modalTranslationContent');
+        const isHidden = content.classList.toggle('hidden');
+        e.target.textContent = isHidden ? 'Show' : 'Hide';
+      });
+
+      // Initial render + automatic background live RSS sync
+      updateCounts();
+      renderSourceDirectory();
+      updateSavedBadge();
+      renderNews();
+      syncLiveFeeds(true);
+    });
+  </script>
+</body>
+</html>
