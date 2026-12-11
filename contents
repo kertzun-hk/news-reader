@@ -1,4 +1,12 @@
 [Global Pulse — Regional News Reader]
 url=https://kertzun-hk.github.io/news-reader/
 cover=https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8Q0GPlkvYAyU_EMICa65vmqwhQq4t_5OAiLo8xiMokQ&s=10
-tag=news
+tags=news
+
+[News and Weather]
+url=https://news-ipb8.onrender.com/
+cover=https://cdn-icons-png.magnific.com/256/12481/12481697.png?semt=ais_white_label
+tags=news, weather
+
+
+
