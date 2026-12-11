@@ -44,7 +44,7 @@
             <div class="flex items-center gap-2">
               <h1 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">Global Pulse</h1>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                11 Sources • 6 Regions
+                12 Sources • 6 Regions
               </span>
             </div>
             <p id="editionDate" class="text-xs text-zinc-500">Friday, December 11, 2026 • International Edition</p>
@@ -144,7 +144,7 @@
           <p class="text-xs text-zinc-400 mt-0.5">Financial Times links automatically route via <span class="font-mono text-zinc-600">removepaywall.co</span> for open reading.</p>
         </div>
         <button id="clearSourceFilterBtn" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg cursor-pointer">
-          Show All 11 Publications ×
+          Show All 12 Publications ×
         </button>
       </div>
       <div id="sourceDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
@@ -249,7 +249,7 @@
   <footer class="border-t border-stone-200 bg-white mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
       <p>Global Pulse — Regional News Aggregator &amp; Bilingual Briefing Reader</p>
-      <p>Sources: The Guardian UK • BBC News • Pulse HK • i-Cable News • NHK Easy • Korea Times • Korea Herald • Yonhap • Nikkei Chinese • CNBC • Financial Times</p>
+      <p>Sources: The Guardian UK • BBC News • BBC Weather • Pulse HK • i-Cable • NHK Easy • Korea Times • Korea Herald • Yonhap • Nikkei • CNBC • FT</p>
     </div>
   </footer>
 
@@ -319,6 +319,16 @@
         rssUrl: 'https://feeds.bbci.co.uk/news/uk/rss.xml',
         badgeClass: 'bg-red-50 text-red-800 border border-red-200',
         dotClass: 'bg-red-600'
+      },
+      bbcweather: {
+        id: 'bbcweather',
+        name: 'BBC Weather',
+        region: 'uk',
+        domain: 'bbc.co.uk/weather',
+        url: 'https://www.bbc.co.uk/weather',
+        rssUrl: 'https://weather-broker-cdn.api.bbci.co.uk/en/forecast/rss/3day/2643743',
+        badgeClass: 'bg-sky-50 text-sky-900 border border-sky-200',
+        dotClass: 'bg-sky-500'
       },
       pulsehk: {
         id: 'pulsehk',
@@ -536,6 +546,51 @@
           'Public health experts welcomed the milestone while warning that regional gaps between the most and least deprived communities remain stark.'
         ],
         url: 'https://www.bbc.co.uk/news'
+      },
+      {
+        id: 'uk-bbcweather-1',
+        region: 'uk',
+        sourceId: 'bbcweather',
+        category: 'UK Forecast & Outlook',
+        date: 'Dec 11, 2026',
+        headline: 'UK Weekend Forecast: Crisp winter sunshine across London & South East as Atlantic showers push into Scotland',
+        summary: 'High pressure brings bright, chilly conditions with overnight frost patches across southern England, while breezy bands of rain sweep northern and western coasts.',
+        paragraphs: [
+          'Much of southern and central England—including London and the Thames Valley—will enjoy dry, crisp winter sunshine through Friday afternoon and Saturday with daytime highs around 8°C to 9°C and chilly overnight lows near 2°C.',
+          'Further north, brisk south-westerly winds will carry spells of rain and hill snow across western Scotland, Northern Ireland, and northwest England.',
+          'BBC Weather meteorologists advise drivers to watch for patchy morning mist and localized frost on rural roads early on Saturday.'
+        ],
+        url: 'https://www.bbc.co.uk/weather'
+      },
+      {
+        id: 'uk-bbcweather-2',
+        region: 'uk',
+        sourceId: 'bbcweather',
+        category: 'Weather Warnings & Travel',
+        date: 'Dec 11, 2026',
+        headline: 'Met Office and BBC Weather highlight gusty coastal winds across Irish Sea and Hebrides ahead of Sunday front',
+        summary: 'Ferry operators and Highland rail routes monitor strengthening gales as an Atlantic low-pressure system deepens.',
+        paragraphs: [
+          'Forecasters are tracking an active Atlantic low-pressure system expected to bring gusts of 50 to 60 mph across exposed coasts of the Hebrides, Northern Ireland, and Cumbria by Sunday.',
+          'Southern and eastern counties will remain largely sheltered until late Sunday evening when a weakening rain band moves eastwards.',
+          'Check live local town and postcode forecasts on BBC Weather before setting off on weekend journeys.'
+        ],
+        url: 'https://www.bbc.co.uk/weather'
+      },
+      {
+        id: 'uk-bbcweather-3',
+        region: 'uk',
+        sourceId: 'bbcweather',
+        category: 'Seasonal Climate',
+        date: 'Dec 11, 2026',
+        headline: 'Mid-December temperature outlook: Near-average temperatures set to hold into next week across Britain',
+        summary: 'Long-range ensembles point to alternating spells of bright high-pressure days and brief Atlantic rain bands rather than severe early winter cold.',
+        paragraphs: [
+          'Extended-range weather models reviewed by BBC Weather indicate that temperatures across the UK are likely to remain close to the mid-December seasonal average through next week.',
+          'Daytime maxima of 7°C to 10°C in the south and 5°C to 8°C in the north are forecast, interspersed with clear, frosty nights whenever winds fall light.',
+          'No widespread lowland snowfall is currently signaled for southern Britain over the coming seven days.'
+        ],
+        url: 'https://www.bbc.co.uk/weather'
       },
 
       // ================= 2. HONG KONG (Pulse HK News & i-Cable News 有線新聞) =================
@@ -1634,14 +1689,14 @@
 
         if (!isAutoSync) {
           if (newlyAddedCount > 0) {
-            showBanner(`Reloaded all 11 feeds and added ${newlyAddedCount} live headline${newlyAddedCount > 1 ? 's' : ''}.`, 'success');
+            showBanner(`Reloaded all 12 feeds and added ${newlyAddedCount} live headline${newlyAddedCount > 1 ? 's' : ''}.`, 'success');
           } else {
-            showBanner(`Reloaded the latest Dec 11, 2026 edition (${state.articles.length} stories across 11 publications).`, 'info');
+            showBanner(`Reloaded the latest Dec 11, 2026 edition (${state.articles.length} stories across 12 sources).`, 'info');
           }
         }
       } catch (e) {
         if (!isAutoSync) {
-          showBanner('Reloaded the latest Dec 11, 2026 edition across all 11 publications.', 'info');
+          showBanner('Reloaded the latest Dec 11, 2026 edition across all 12 sources.', 'info');
         }
       } finally {
         state.isSyncing = false;
